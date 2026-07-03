@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechLayoff Pulse — Real-Time Tech Layoff Tracker 2026</title>
+    <meta name="description" content="Track the latest tech industry layoffs in real-time. Comprehensive data on 119,862+ job cuts across 196 companies in 2026. Auto-updating 24/7 dashboard.">
+    <meta name="keywords" content="tech layoffs 2026, layoff tracker, tech job cuts, AI layoffs, Silicon Valley layoffs, real-time">
+    <meta name="author" content="TechLayoff Pulse">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-gradient-orb orb-1"></div>
+        <div class="bg-gradient-orb orb-2"></div>
+        <div class="bg-gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Status Bar (Auto-refresh indicator) -->
+    <div class="status-bar" id="statusBar">
+        <div class="status-bar-inner">
+            <div class="status-left">
+                <span class="status-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </span>
+                <span class="status-text">News auto-refresh: <strong id="refreshStatus">Active</strong></span>
+                <span class="status-separator">•</span>
+                <span class="status-text">Next news update: <strong id="countdownTimer">30:00</strong></span>
+            </div>
+            <div class="status-right">
+                <span class="status-text">Last synced: <strong id="lastSyncTime">--</strong></span>
+                <span class="status-separator">•</span>
+                <span class="status-source" id="dataSource">Standalone Mode</span>
+                <button class="refresh-btn" id="manualRefreshBtn" title="Refresh now">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh News
+                </button>
+            </div>
+        </div>
+        <div class="refresh-progress" id="refreshProgress"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-brand">
+                <div class="brand-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#brandGrad)" stroke-width="2" fill="none"/>
+                        <path d="M14 8L20 11V17L14 20L8 17V11L14 8Z" fill="url(#brandGrad)"/>
+                        <defs>
+                            <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="100%" stop-color="#ec4899"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="brand-text">TechLayoff<span class="brand-accent">Pulse</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="#overview" class="nav-link active">Overview</a>
+                <a href="#news" class="nav-link">Live News</a>
+                <a href="#trends" class="nav-link">Trends</a>
+                <a href="#companies" class="nav-link">Companies</a>
+                <a href="#timeline" class="nav-link">Timeline</a>
+                <a href="#insights" class="nav-link">AI Impact</a>
+            </div>
+            <div class="nav-actions">
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span class="live-text">LIVE 24/7</span>
+                </div>
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="overview">
+        <div class="hero-container">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                <span id="heroUpdateTime">Loading...</span>
+                <span class="auto-badge">AUTO-UPDATING</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="title-line">Tech Industry</span>
+                <span class="title-line gradient-text">Layoff Tracker</span>
+            </h1>
+            <p class="hero-subtitle">
+                Real-time monitoring of workforce restructuring across the global technology sector. 
+                Tracking <span class="highlight-number" id="heroTotalCount">--</span> job cuts in 2026.
+                <br><span class="hero-auto-note">🔄 Dashboard auto-refreshes every 30 minutes — 24/7</span>
+            </p>
+
+            <!-- Key Metrics Cards -->
+            <div class="metrics-grid" id="metricsGrid">
+                <div class="metric-card metric-primary" id="metricTotal">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <span class="metric-value" id="valTotal" data-target="0">--</span>
+                        <span class="metric-label">Employees Laid Off</span>
+                        <span class="metric-sublabel">in 2026</span>
+                    </div>
+                    <div class="metric-trend trend-up" id="trendBadge">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                            <polyline points="17 6 23 6 23 12"/>
+                        </svg>
+                        <span id="trendValue">--</span>
+                    </div>
+                </div>
+                <div class="metric-card" id="metricCompanies">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <span class="metric-value" id="valCompanies" data-target="0">--</span>
+                        <span class="metric-label">Companies</span>
+                        <span class="metric-sublabel">reported layoffs</span>
+                    </div>
+                </div>
+                <div class="metric-card" id="metricEvents">
+                    <div class="metric-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <span class="metric-value" id="valEvents" data-target="0">--</span>
+                        <span class="metric-label">Layoff Events</span>
+                        <span class="metric-sublabel">documented</span>
+                    </div>
+                </div>
+                <div class="metric-card" id="metricAI">
+                    <div class="metric-icon icon-ai">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2a10 10 0 1 0 10 10"/>
+                            <path d="M12 2v10l7-7"/>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <span class="metric-value metric-percent" id="valAI" data-target="0">--</span>
+                        <span class="metric-label">AI-Driven</span>
+                        <span class="metric-sublabel">of all layoffs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>Scroll to explore</span>
+            <div class="scroll-arrow">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE NEWS TICKER Section -->
+    <section class="section section-news" id="news">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag section-tag-live">
+                    <span class="tag-live-dot"></span>
+                    LIVE FEED
+                </span>
+                <h2 class="section-title">Latest Layoff <span class="gradient-text">News</span></h2>
+                <p class="section-subtitle">Auto-fetched headlines from Google News — updates every 30 minutes</p>
+            </div>
+
+            <div class="news-ticker-wrapper">
+                <div class="news-status-bar">
+                    <span class="news-status-dot"></span>
+                    <span id="newsStatusText">Fetching live news...</span>
+                    <span class="news-auto-label">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                        </svg>
+                        Auto-updating
+                    </span>
+                </div>
+                <div class="news-grid" id="newsGrid">
+                    <div class="news-loading">
+                        <div class="news-spinner"></div>
+                        <span>Loading live headlines...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Yearly Comparison Section -->
+    <section class="section" id="trends">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Historical Data</span>
+                <h2 class="section-title">Yearly Layoff <span class="gradient-text">Comparison</span></h2>
+                <p class="section-subtitle">How 2026 compares to previous years of tech industry restructuring</p>
+            </div>
+
+            <div class="chart-wrapper">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Annual Tech Layoffs (2020–2026)</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot" style="background:#6366f1"></span>Employees</span>
+                        </div>
+                    </div>
+                    <div class="bar-chart" id="yearlyChart"></div>
+                </div>
+            </div>
+
+            <!-- Trend Cards -->
+            <div class="trend-cards" id="trendCards"></div>
+        </div>
+    </section>
+
+    <!-- Top Companies Section -->
+    <section class="section section-alt" id="companies">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Company Breakdown</span>
+                <h2 class="section-title">Largest <span class="gradient-text">Layoffs of 2026</span></h2>
+                <p class="section-subtitle">The companies with the most significant workforce reductions this year</p>
+            </div>
+
+            <div class="company-grid" id="companyGrid"></div>
+
+            <!-- Recent Layoffs Feed -->
+            <div class="recent-feed">
+                <div class="feed-header">
+                    <h3>
+                        <span class="feed-dot"></span>
+                        Latest Layoff Announcements
+                    </h3>
+                    <span class="feed-label">Live Feed</span>
+                </div>
+                <div class="feed-list" id="feedList"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="section" id="timeline">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Timeline</span>
+                <h2 class="section-title">2026 Layoff <span class="gradient-text">Timeline</span></h2>
+                <p class="section-subtitle">Month-by-month breakdown of major layoff events</p>
+            </div>
+
+            <div class="timeline-container" id="timelineContainer"></div>
+        </div>
+    </section>
+
+    <!-- AI Impact Section -->
+    <section class="section section-alt" id="insights">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Analysis</span>
+                <h2 class="section-title">The <span class="gradient-text">AI Factor</span></h2>
+                <p class="section-subtitle">How artificial intelligence is reshaping the tech workforce</p>
+            </div>
+
+            <div class="insights-grid">
+                <div class="insight-card insight-featured">
+                    <div class="insight-visual">
+                        <div class="donut-chart" id="aiDonutChart">
+                            <svg viewBox="0 0 200 200">
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="24"/>
+                                <circle cx="100" cy="100" r="80" fill="none" stroke="url(#donutGrad)" stroke-width="24"
+                                    stroke-dasharray="0 502" stroke-dashoffset="0" stroke-linecap="round"
+                                    class="donut-progress" id="donutProgressCircle"/>
+                                <defs>
+                                    <linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#ec4899"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="donut-center">
+                                <span class="donut-value" id="donutValue">--%</span>
+                                <span class="donut-label">AI-Cited</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="insight-content">
+                        <h3>AI is the #1 Cited Reason</h3>
+                        <p>In 2026, approximately <strong id="aiPercentText">--</strong>% of all layoff events explicitly cite AI, automation, or machine learning as a primary driver. Companies are reallocating capital from traditional roles toward AI infrastructure.</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon" style="--accent: #f59e0b">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h4>Most Affected Roles</h4>
+                    <ul class="insight-list">
+                        <li>Customer Support & Service</li>
+                        <li>Content Creation & Writing</li>
+                        <li>Middle Management</li>
+                        <li>QA & Testing</li>
+                        <li>Data Entry & Processing</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon" style="--accent: #10b981">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <h4>Sector Impact</h4>
+                    <p>Tech firms accounted for nearly <strong>one-third</strong> of all U.S. job cuts in H1 2026. The sector saw an <strong>83% increase</strong> in layoff announcements vs. same period in 2025.</p>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon" style="--accent: #8b5cf6">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </div>
+                    <h4>Key Insight</h4>
+                    <p>The narrative has shifted from "emergency cost-cutting" to <strong>strategic AI transformation</strong>. Companies are rebuilding their workforce architecture around AI capabilities.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Update Section -->
+    <section class="section" id="howto">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="section-tag">Admin Guide</span>
+                <h2 class="section-title">How to <span class="gradient-text">Update Data</span></h2>
+                <p class="section-subtitle">Simple steps to keep the dashboard current with latest layoff data</p>
+                <div class="howto-grid">
+                <div class="howto-card">
+                    <div class="howto-step">1</div>
+                    <h4>Open app.js</h4>
+                    <p>Open <code>app.js</code> in any text editor. The <code>SITE_DATA</code> object at the top contains all dashboard data.</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-step">2</div>
+                    <h4>Edit the Data</h4>
+                    <p>Update numbers in <code>summary</code>, add companies to <code>topCompanies</code>, add entries to <code>recentLayoffs</code>.</p>
+                </div>
+                <div class="howto-card">
+                    <div class="howto-step">3</div>
+                    <h4>Save &amp; Refresh</h4>
+                    <p>Save the file and refresh <code>index.html</code> in your browser. News headlines update automatically every 30 min.</p>
+                </div>
+            </div>           </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="nav-brand">
+                        <div class="brand-icon">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#brandGrad2)" stroke-width="2" fill="none"/>
+                                <path d="M14 8L20 11V17L14 20L8 17V11L14 8Z" fill="url(#brandGrad2)"/>
+                                <defs>
+                                    <linearGradient id="brandGrad2" x1="2" y1="2" x2="26" y2="26">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#ec4899"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <span class="brand-text">TechLayoff<span class="brand-accent">Pulse</span></span>
+                    </div>
+                    <p class="footer-desc">Real-time auto-updating tracker. Data sourced from Layoffs.fyi, Crunchbase, and verified reports. Dashboard refreshes every 30 minutes.</p>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Sections</h4>
+                    <a href="#overview">Overview</a>
+                    <a href="#news">Live News</a>
+                    <a href="#trends">Trends</a>
+                    <a href="#companies">Companies</a>
+                    <a href="#timeline">Timeline</a>
+                    <a href="#insights">AI Impact</a>
+                </div>
+                <div class="footer-links-group">
+                    <h4>Data Sources</h4>
+                    <a href="https://layoffs.fyi" target="_blank" rel="noopener">Layoffs.fyi</a>
+                    <a href="https://crunchbase.com" target="_blank" rel="noopener">Crunchbase</a>
+                    <a href="https://hrdive.com" target="_blank" rel="noopener">HR Dive</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 TechLayoff Pulse — Auto-refreshing 24/7 Dashboard</p>
+                <p class="footer-disclaimer">Data compiled from public reports. Auto-refreshes every 30 minutes. Last sync: <span id="footerSyncTime">--</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Update Toast Notification -->
+    <div class="update-toast" id="updateToast">
+        <div class="toast-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+        <div class="toast-content">
+            <strong>Data Updated!</strong>
+            <span id="toastMessage">Dashboard refreshed with latest data.</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
